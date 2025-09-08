@@ -37,7 +37,6 @@ swift --version        # Should show 6.1+
 1. **Clone & Open:** Open `book-context.xcodeproj` in Xcode
 2. **Set Swift 6:** Build Settings → Swift Language Version → Swift 6
 3. **Build & Run:** `Cmd+R` to run on iPad simulator
-4. **Follow Guide:** See `HELLO_WORLD_GUIDE.md` for detailed setup
 
 ## Project Structure
 
@@ -77,14 +76,8 @@ xcodebuild build -scheme book-context -destination "platform=iOS Simulator,id=D0
 
 ## Getting Started
 
-### 1. Validate Hello World
-Follow the complete guide in `HELLO_WORLD_GUIDE.md` to:
-- Set up your development environment
-- Build and test the Hello World app
-- Validate all systems are working
-
-### 2. Implement AI Books Features  
-Once foundation is validated, begin implementing:
+### 1. Implement AI Books Features  
+Begin implementing:
 - PDF document loading and rendering
 - AI-powered reading assistance
 - Cross-book linking capabilities
@@ -92,7 +85,6 @@ Once foundation is validated, begin implementing:
 
 ## Documentation
 
-- **`HELLO_WORLD_GUIDE.md`** - Complete setup and validation guide
 - **`SWIFTDATA_MIGRATION_GUIDE.md`** - Critical SwiftData setup and migration best practices
 - **`AGENTS.md`** - AI agent instructions and architecture
 
@@ -104,10 +96,6 @@ Once foundation is validated, begin implementing:
 - PDFKit for native PDF rendering
 - SwiftLint and SwiftFormat for code quality
 
-## License
-
-MIT License - see LICENSE file for details.
-
 ---
 
-**Ready to build? Start with `HELLO_WORLD_GUIDE.md` to validate your setup!**
+**Ready to build? Open the project in Xcode and run on iPad simulator!**
