@@ -1,0 +1,13 @@
+--indent 4
+--maxwidth 120
+--wraparguments before-first
+--closingparen balanced
+--commas inline
+--trimwhitespace always
+--insertlines enabled
+--removelines enabled
+--elseposition same-line
+--guardelse same-line
+--indentcase false
+--ifdef no-indent
+--stripunusedargs closure-only
