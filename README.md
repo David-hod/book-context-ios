@@ -1,15 +1,15 @@
-# ai-books-assistant
+# book-context
 
-A modern iOS PDF reader application built with Swift 6 and iOS 18, featuring native PDF rendering, advanced search, and production-grade automation.
+A modern iOS AI Books Assistant application built with Swift 6 and iOS 18, featuring intelligent PDF reading experience with AI-powered assistance, annotations, cross-book linking, and semantic search capabilities.
 
 ## Features
 
-- **Native PDF Rendering** - Powered by PDFKit with smooth performance  
-- **Advanced Search** - Full-text search across documents
+- **AI-Powered Reading** - Intelligent assistance for PDF documents
+- **Cross-book Linking** - Connect related content across documents
+- **Semantic Search** - Advanced search with AI understanding
 - **iOS 18 Modern UI** - SwiftUI 6.0 with enhanced animations
-- **Universal App** - Optimized for iPhone and iPad
-- **Production Ready** - Complete CI/CD with Fastlane automation
-- **Quality Assured** - Comprehensive testing with 80%+ coverage
+- **iPad Optimized** - Designed primarily for iPad experience
+- **Quality Code** - SwiftLint and SwiftFormat integration
 
 ## Quick Start
 
@@ -22,7 +22,7 @@ A modern iOS PDF reader application built with Swift 6 and iOS 18, featuring nat
 ### Environment Setup
 ```bash
 # Install core development tools
-brew install swiftlint swiftformat fastlane
+brew install swiftlint swiftformat
 
 # Install Xcode build tools for enhanced development
 brew install xcode-build-server  # Builds projects without needing Xcode open
@@ -34,26 +34,25 @@ swift --version        # Should show 6.1+
 ```
 
 ### Get Started
-1. **Clone & Open:** Open `ai-books-assistant.xcodeproj` in Xcode
+1. **Clone & Open:** Open `book-context.xcodeproj` in Xcode
 2. **Set Swift 6:** Build Settings → Swift Language Version → Swift 6
-3. **Build & Run:** `Cmd+R` to run Hello World validation
+3. **Build & Run:** `Cmd+R` to run on iPad simulator
 4. **Follow Guide:** See `HELLO_WORLD_GUIDE.md` for detailed setup
 
 ## Project Structure
 
 ```
-ai-books-assistant/
-├── ai-books-assistant/           # Main iOS app
-│   ├── ContentView.swift         # Hello World implementation  
-│   └── (PDF features coming...)  # PDF reader components
-├── ai-books-assistantTests/      # Unit tests
-├── plans/                        # Implementation plans
-│   ├── bootstrap.plan.md         # Foundation & Hello World plan
-│   └── pdfviewer.plan.md         # PDF implementation plan
-├── Scripts/                      # Development automation
-├── .swiftlint.yml               # Code quality rules
-├── .swiftformat                 # Code formatting config
-└── Fastfile                     # CI/CD automation
+book-context/
+├── book-context/                 # Main iOS app
+│   ├── ContentView.swift         # Main UI implementation  
+│   ├── book_contextApp.swift     # App entry point
+│   └── Item.swift               # SwiftData model
+├── book-contextTests/           # Unit tests
+├── book-contextUITests/         # UI tests
+├── Scripts/                     # Development automation
+├── .swiftlint.yml              # Code quality rules
+├── .swiftformat                # Code formatting config
+└── buildServer.json            # Build server configuration
 ```
 
 ## Development Workflow
@@ -65,20 +64,16 @@ swiftlint --strict
 swiftformat --lint .
 
 # Build and test with enhanced output (recommended for terminal development)
-xcodebuild test -scheme ai-books-assistant | xcbeautify
+xcodebuild test -scheme book-context | xcbeautify
 
-# Alternative: Build without Xcode using xcode-build-server
-# (Useful for CI/CD or when Xcode is not available)
-xcodebuild build -scheme ai-books-assistant | xcbeautify
-
-# Full validation (optional)
-fastlane validate_hello_world
+# Build for iPad simulator
+xcodebuild build -scheme book-context -destination "platform=iOS Simulator,id=D06655DC-8DE1-48D9-8F82-B5720C11E2D7" | xcbeautify
 ```
 
 ### Development Phases
-1. **COMPLETE Phase 1: Foundation** - Hello World validation (complete)
-2. **NEXT Phase 2: PDF Reader** - Core PDF functionality (next)
-3. **PLANNED Phase 3: Advanced Features** - Search, bookmarks, etc.
+1. **COMPLETE Phase 1: Foundation** - Project setup and iPad configuration (complete)
+2. **NEXT Phase 2: AI Books Features** - Core PDF reading with AI assistance (next)
+3. **PLANNED Phase 3: Advanced Features** - Cross-book linking, semantic search, etc.
 
 ## Getting Started
 
@@ -88,26 +83,26 @@ Follow the complete guide in `HELLO_WORLD_GUIDE.md` to:
 - Build and test the Hello World app
 - Validate all systems are working
 
-### 2. Implement PDF Features  
-Once Hello World is validated, follow `plans/pdfviewer.plan.md` for:
+### 2. Implement AI Books Features  
+Once foundation is validated, begin implementing:
 - PDF document loading and rendering
-- User interface and navigation
-- Advanced features implementation
+- AI-powered reading assistance
+- Cross-book linking capabilities
+- Semantic search functionality
 
 ## Documentation
 
 - **`HELLO_WORLD_GUIDE.md`** - Complete setup and validation guide
 - **`SWIFTDATA_MIGRATION_GUIDE.md`** - Critical SwiftData setup and migration best practices
-- **`plans/bootstrap.plan.md`** - Foundation architecture and patterns  
-- **`plans/pdfviewer.plan.md`** - Detailed PDF implementation plan
+- **`AGENTS.md`** - AI agent instructions and architecture
 
 ## Requirements
 
-- iOS 18.0+ deployment target
+- iOS 18.0+ deployment target (iPad optimized)
 - Swift 6 with complete concurrency model
 - SwiftUI 6.0 for modern UI patterns
 - PDFKit for native PDF rendering
-- Fastlane for automation and deployment
+- SwiftLint and SwiftFormat for code quality
 
 ## License
 

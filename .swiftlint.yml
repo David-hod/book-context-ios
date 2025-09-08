@@ -6,11 +6,10 @@ opt_in_rules:
   - closure_spacing
   - sorted_imports
 included:
-  - PDFReaderApp
-  - PDFReaderAppTests
+  - book-context
+  - book-contextTests
 excluded:
   - Pods
-  - fastlane
 line_length:
   warning: 120
   error: 140

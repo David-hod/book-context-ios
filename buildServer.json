@@ -12,8 +12,8 @@
 	"argv": [
 		"/opt/homebrew/bin/xcode-build-server"
 	],
-	"workspace": "/Users/davidhodeffi/dev/david-private/ai-books-assistant/ai-books-assistant.xcodeproj/project.xcworkspace",
-	"build_root": "/Users/davidhodeffi/Library/Developer/Xcode/DerivedData/ai-books-assistant-ccqjotcuzrlulzeggigviypwtwdm",
-	"scheme": "ai-books-assistant",
+	"workspace": "/Users/davidhodeffi/dev/david-private/book-context/book-context.xcodeproj/project.xcworkspace",
+	"build_root": "/Users/davidhodeffi/Library/Developer/Xcode/DerivedData/book-context-generated",
+	"scheme": "book-context",
 	"kind": "xcode"
 }

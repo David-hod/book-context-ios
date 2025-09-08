@@ -5,8 +5,8 @@
 //  Created by David Hodeffi on 08/09/2025.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
