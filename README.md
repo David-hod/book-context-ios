@@ -1,13 +1,13 @@
 # book-context
 
-A modern iOS AI Books Assistant application built with Swift 6 and iOS 18, featuring intelligent PDF reading experience with AI-powered assistance, annotations, cross-book linking, and semantic search capabilities.
+A modern iOS AI Books Assistant application built with Swift 6 and iOS 18, featuring intelligent PDF reading experience with AI-powered assistance, annotations, cross-book linking, and semantic search capabilities with Liquid Glass design language.
 
 ## Features
 
 - **AI-Powered Reading** - Intelligent assistance for PDF documents
 - **Cross-book Linking** - Connect related content across documents
 - **Semantic Search** - Advanced search with AI understanding
-- **iOS 18 Modern UI** - SwiftUI 6.0 with enhanced animations
+- **Liquid Glass UI** - SwiftUI 6.0 with Liquid Glass design language and enhanced animations
 - **iPad Optimized** - Designed primarily for iPad experience
 - **Quality Code** - SwiftLint and SwiftFormat integration
 
@@ -15,7 +15,7 @@ A modern iOS AI Books Assistant application built with Swift 6 and iOS 18, featu
 
 ### Prerequisites
 - **macOS 15.0+** (Sequoia)
-- **Xcode 16.2+** with iOS 18 SDK
+- **Xcode 16.4+** with iOS 18+ SDK
 - **Swift 6** support
 - **Homebrew** (for development tools)
 
@@ -90,7 +90,7 @@ Begin implementing:
 
 ## Requirements
 
-- iOS 18.0+ deployment target (iPad optimized)
+- iOS 18.5+ deployment target (iPad optimized)
 - Swift 6 with complete concurrency model
 - SwiftUI 6.0 for modern UI patterns
 - PDFKit for native PDF rendering
