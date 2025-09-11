@@ -7,42 +7,46 @@
 
 import SwiftUI
 
-// MARK: - LIBRARY VIEW (Split Layout: 1/3 Pinned + 2/3 Scrollable)
+// MARK: - LIBRARY VIEW (Grid-only)
 struct LibraryView: View {
     @ObservedObject var viewModel: LibraryViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     
     var body: some View {
         NavigationStack {
-            GeometryReader { geometry in
-                ZStack {
-                    // Liquid Glass Background
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.05, green: 0.1, blue: 0.2),
-                            Color(red: 0.1, green: 0.15, blue: 0.3),
-                            Color(red: 0.15, green: 0.2, blue: 0.4)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .ignoresSafeArea()
+            ZStack {
+                // Liquid Glass-friendly background
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.05, green: 0.1, blue: 0.2),
+                        Color(red: 0.1, green: 0.15, blue: 0.3),
+                        Color(red: 0.15, green: 0.2, blue: 0.4)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                
+                VStack(spacing: 16) {
                     
-                    VStack(spacing: 0) {
-                        // TOP 1/3 - PINNED BOOK DETAILS
-                        PinnedBookSection(
-                            book: viewModel.selectedBook, 
-                            viewModel: viewModel
-                        )
-                        .frame(height: geometry.size.height * 0.33)
-                        .background(.ultraThinMaterial.opacity(0.3))
-                        
-                        // BOTTOM 2/3 - SCROLLABLE BOOK LIST
-                        ScrollableBookList(viewModel: viewModel)
-                            .frame(height: geometry.size.height * 0.67)
+                    // Grid of readable book tiles
+                    ScrollView {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 200, maximum: 240), spacing: 24)],
+                            spacing: 24
+                        ) {
+                            ForEach(viewModel.filteredBooks) { book in
+                                BookGridItem(book: book, reduceMotion: reduceMotion) {
+                                    viewModel.selectBook(book)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 24)
                     }
                 }
             }
-            .ignoresSafeArea(.keyboard)
             .navigationTitle("My Library")
             .toolbar {
                 ToolbarItemGroup(placement: .automatic) {
@@ -53,18 +57,75 @@ struct LibraryView: View {
                             }
                         }
                     } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                            .foregroundStyle(.white.opacity(0.8))
+                        Text("Filter")
+                            .foregroundStyle(.white.opacity(0.9))
                     }
                     
                     Button {
                         // Mock add book action
                     } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(.white.opacity(0.8))
+                        Text("Add")
+                            .foregroundStyle(.white.opacity(0.9))
                     }
                 }
             }
         }
+    }
+}
+
+// Assistant sheet removed for simplification
+
+// MARK: - Book Grid Item (Extracted for type-check perf and reuse)
+private struct BookGridItem: View {
+    let book: Book
+    let reduceMotion: Bool
+    let onSelect: () -> Void
+    
+    var body: some View {
+        Button {
+            if reduceMotion {
+                onSelect()
+            } else {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                    onSelect()
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                BookCover(book: book, size: .featured)
+                    .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        .white.opacity(0.25),
+                                        .white.opacity(0.08)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 0.8
+                            )
+                    )
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(book.title)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                    Text(book.author)
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .transition(.opacity.combined(with: .scale))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(book.title), by \(book.author)")
+        .accessibilityHint("Double tap to open")
     }
 }

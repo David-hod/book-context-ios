@@ -27,8 +27,10 @@ final class book_contextUITests: XCTestCase {
         // UI tests must launch the application that they test.
         let app = XCUIApplication()
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        
+        // Validate library screen appears with navigation title and Filter button
+        XCTAssertTrue(app.navigationBars["My Library"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Filter"].exists)
     }
 
     @MainActor

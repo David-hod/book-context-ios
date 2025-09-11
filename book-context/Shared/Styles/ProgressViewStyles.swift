@@ -20,7 +20,8 @@ struct EnhancedGlassProgressStyle: ProgressViewStyle {
                     .frame(height: 6)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
-                            .stroke(.white.opacity(0.1), lineWidth: 0.5)
+                            .stroke(.white.opacity(0.1), lineWidth: 0.5) 
+                            
                     )
                 
                 // Progress fill
