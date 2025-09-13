@@ -29,6 +29,14 @@ You are an iOS developer specializing in native iOS app development with Swift a
 
 Follow Apple's design guidelines. Include accessibility support and performance optimization.
 
+## Colors & Dark Mode
+- Centralize definitions in `book-context/Resources/Assets.xcassets` as named Color Sets with Any, Light, and Dark variants.
+- Use semantic names by role, not hue (e.g., `Background`, `Background/Elevated`, `Text/Primary`, `Text/Secondary`, `Tint/Primary`, `Tint/Warning`).
+- Do not hardcode hex values in views; use named Asset colors or system dynamic colors (e.g., `primary`, `secondary`, `background`) as appropriate.
+- If a type-safe alias file is introduced, it must live at `book-context/Shared/Styles/Colors.swift` and mirror Asset names 1:1. Do not duplicate color logic elsewhere.
+- When adding/changing a color: update the Color Set in `Assets.xcassets`, ensure both light/dark variants, verify contrast/accessibility, and preview in both schemes.
+- Review checklist: no hex in views; all custom colors exist in `Assets.xcassets`; names are semantic and consistent across features.
+
 # iOS Feature-Based Architecture Guidelines
 
 ## Structure
