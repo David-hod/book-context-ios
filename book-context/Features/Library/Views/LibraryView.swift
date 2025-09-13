@@ -12,21 +12,37 @@ struct LibraryView: View {
     @ObservedObject var viewModel: LibraryViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         NavigationStack {
             ZStack {
                 // Liquid Glass-friendly background
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.05, green: 0.1, blue: 0.2),
-                        Color(red: 0.1, green: 0.15, blue: 0.3),
-                        Color(red: 0.15, green: 0.2, blue: 0.4)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                Group {
+                    // Pure SwiftUI colors for background to avoid UIKit
+                    let bg1: Color = (colorScheme == .dark) ? .black : .white
+                    let bg2: Color = (colorScheme == .dark) ? .black.opacity(0.9) : .gray.opacity(0.06)
+                    if reduceTransparency {
+                        bg1
+                    } else {
+                        LinearGradient(
+                            colors: [bg1, bg2],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    }
+                }
                 .ignoresSafeArea()
+                
+                // Tinted liquid layer
+                if !reduceTransparency {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .ignoresSafeArea()
+                    Rectangle()
+                        .fill(Color.accentColor.opacity(0.06))
+                        .ignoresSafeArea()
+                }
                 
                 VStack(spacing: 16) {
                     
@@ -58,16 +74,17 @@ struct LibraryView: View {
                         }
                     } label: {
                         Text("Filter")
-                            .foregroundStyle(.white.opacity(0.9))
                     }
                     
                     Button {
                         // Mock add book action
                     } label: {
                         Text("Add")
-                            .foregroundStyle(.white.opacity(0.9))
                     }
                 }
+            }
+            .task {
+                await viewModel.loadIfNeeded()
             }
         }
     }
@@ -99,8 +116,8 @@ private struct BookGridItem: View {
                             .stroke(
                                 LinearGradient(
                                     colors: [
-                                        .white.opacity(0.25),
-                                        .white.opacity(0.08)
+                                        Color.secondary.opacity(0.3),
+                                        Color.secondary.opacity(0.15)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -112,11 +129,11 @@ private struct BookGridItem: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(book.title)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .lineLimit(2)
                     Text(book.author)
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
