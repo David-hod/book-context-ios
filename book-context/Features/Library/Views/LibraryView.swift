@@ -17,6 +17,22 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                // Hidden navigation trigger to reader when a book is selected
+                NavigationLink(isActive: Binding(
+                    get: { viewModel.selectedBook != nil },
+                    set: { active in if !active { viewModel.clearSelection() } }
+                )) {
+                    if let book = viewModel.selectedBook {
+                        PDFReaderView(book: book)
+                    } else {
+                        EmptyView()
+                    }
+                } label: {
+                    EmptyView()
+                }
+                .accessibilityHidden(true)
+                .opacity(0)
+                
                 // Liquid Glass-friendly background
                 Group {
                     // Pure SwiftUI colors for background to avoid UIKit
@@ -108,7 +124,7 @@ private struct BookGridItem: View {
                 }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            LazyVStack(alignment: .leading, spacing: 10) {
                 BookCover(book: book, size: .featured)
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                     .overlay(
