@@ -12,6 +12,7 @@ struct BookCover: View {
     let size: CoverSize
     
     @ObservedObject private var coverCache = CoverImageCache.shared
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     
     enum CoverSize {
         case small, large, featured, hero
@@ -37,10 +38,13 @@ struct BookCover: View {
     
     var body: some View {
         let dims = size.dimensions
+        let isPreview = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
         
         ZStack {
-            #if canImport(UIKit)
-            if let coverImage = coverCache.coverImage(for: book.id) {
+            if isPreview {
+                // In previews, avoid PDF/thumbnail work and remote view bridges
+                fallbackGradientView
+            } else if let coverImage = coverCache.coverImage(for: book.id) {
                 // Display actual PDF cover
                 Image(uiImage: coverImage)
                     .resizable()
@@ -49,28 +53,26 @@ struct BookCover: View {
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: size.cornerRadius))
                 
-                // Subtle glass overlay for consistency
-                RoundedRectangle(cornerRadius: size.cornerRadius)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                .white.opacity(0.1),
-                                .white.opacity(0.02),
-                                .clear,
-                                .white.opacity(0.01)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+                // Subtle glass overlay for consistency (avoid in previews or when transparency reduced)
+                if !reduceTransparency && !isPreview {
+                    RoundedRectangle(cornerRadius: size.cornerRadius)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    .white.opacity(0.10),
+                                    .white.opacity(0.02),
+                                    .clear,
+                                    .white.opacity(0.01)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
                         )
-                    )
+                }
             } else {
                 // Fallback to generic gradient design
                 fallbackGradientView
             }
-            #else
-            // Fallback to generic gradient design
-            fallbackGradientView
-            #endif
         }
         .frame(width: dims.width, height: dims.height)
         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
@@ -83,18 +85,20 @@ struct BookCover: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(white: 0.15),
-                            Color(white: 0.25),
-                            Color(white: 0.18)
+                            Color(.secondarySystemBackground),
+                            Color(.tertiarySystemBackground),
+                            Color(.secondarySystemBackground)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
             
-            // Glass material layer
-            RoundedRectangle(cornerRadius: size.cornerRadius)
-                .fill(.ultraThinMaterial)
+            // Glass material layer (disabled if Reduce Transparency or Previews)
+            if !(reduceTransparency || ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1") {
+                RoundedRectangle(cornerRadius: size.cornerRadius)
+                    .fill(.ultraThinMaterial)
+            }
             
             // Clean glass reflection
             RoundedRectangle(cornerRadius: size.cornerRadius)
@@ -110,6 +114,9 @@ struct BookCover: View {
                         endPoint: .bottomTrailing
                     )
                 )
+            // Accent tint veil for tinted liquid look
+            RoundedRectangle(cornerRadius: size.cornerRadius)
+                .fill(Color.accentColor.opacity(0.05))
         }
     }
 }

@@ -13,6 +13,7 @@ struct BookTile: View {
     let onTap: () -> Void
     
     @State private var isHovered = false
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -28,10 +29,13 @@ struct BookTile: View {
                         HStack {
                             Text("\(Int(book.progress * 100))%")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
-                                .background(.ultraThinMaterial, in: Capsule())
+                                .background(
+                                    reduceTransparency ? AnyShapeStyle(Color(.tertiarySystemBackground)) : AnyShapeStyle(.ultraThinMaterial),
+                                    in: Capsule()
+                                )
                             Spacer()
                         }
                         .padding(.leading, 8)
@@ -45,7 +49,7 @@ struct BookTile: View {
                         HStack {
                             Spacer()
                             Circle()
-                                .fill(.white.opacity(0.8))
+                                .fill(Color(.systemFill).opacity(0.8))
                                 .frame(width: 6, height: 6)
                                 .padding(.trailing, 8)
                                 .padding(.top, 8)
@@ -57,7 +61,7 @@ struct BookTile: View {
                 // Selection Border
                 if isSelected {
                     RoundedRectangle(cornerRadius: 8)
-                        .stroke(.white.opacity(0.8), lineWidth: 2)
+                        .stroke(Color.accentColor.opacity(0.9), lineWidth: 2)
                 }
             }
             .scaleEffect(isHovered ? 1.05 : 1.0)
@@ -71,21 +75,24 @@ struct BookTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(book.title)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 
                 Text(book.author)
                     .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                 
                 Text(book.genre)
                     .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.secondary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(.ultraThinMaterial.opacity(0.4), in: Capsule())
+                    .background(
+                        reduceTransparency ? AnyShapeStyle(Color(.tertiarySystemBackground).opacity(0.6)) : AnyShapeStyle(.ultraThinMaterial.opacity(0.4)),
+                        in: Capsule()
+                    )
             }
         }
         .contentShape(Rectangle())
