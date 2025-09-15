@@ -16,6 +16,13 @@ final class PDFReaderViewModel: ObservableObject {
     @Published var document: PDFDocument?
     @Published var isLoading = false
     @Published var error: Error?
+    @Published var currentPageIndex: Int = 0 {
+        didSet {
+            if currentPageIndex != oldValue {
+                Self.logger.debug("Current page index updated: \(self.currentPageIndex)")
+            }
+        }
+    }
     
     let book: Book
     private let service: PDFDocumentService
@@ -32,6 +39,7 @@ final class PDFReaderViewModel: ObservableObject {
         
         Task {
             do {
+                Self.logger.info("Start loading PDF for book: \(self.book.title)")
                 let doc = try await service.loadDocument(for: book)
                 self.document = doc
                 Self.logger.info("PDF loaded for book: \(self.book.title)")
