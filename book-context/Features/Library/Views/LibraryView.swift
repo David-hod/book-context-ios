@@ -17,21 +17,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Hidden navigation trigger to reader when a book is selected
-                NavigationLink(isActive: Binding(
-                    get: { viewModel.selectedBook != nil },
-                    set: { active in if !active { viewModel.clearSelection() } }
-                )) {
-                    if let book = viewModel.selectedBook {
-                        PDFReaderView(book: book)
-                    } else {
-                        EmptyView()
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .accessibilityHidden(true)
-                .opacity(0)
+                // Navigation destination defined below using value-based navigation
                 
                 // Liquid Glass-friendly background
                 Group {
@@ -69,9 +55,7 @@ struct LibraryView: View {
                             spacing: 24
                         ) {
                             ForEach(viewModel.filteredBooks) { book in
-                                BookGridItem(book: book, reduceMotion: reduceMotion) {
-                                    viewModel.selectBook(book)
-                                }
+                                BookGridItem(book: book, reduceMotion: reduceMotion)
                             }
                         }
                         .padding(.horizontal, 24)
@@ -102,6 +86,9 @@ struct LibraryView: View {
             .task {
                 await viewModel.loadIfNeeded()
             }
+            .navigationDestination(for: Book.self) { book in
+                PDFReaderView(book: book)
+            }
         }
     }
 }
@@ -112,18 +99,9 @@ struct LibraryView: View {
 private struct BookGridItem: View {
     let book: Book
     let reduceMotion: Bool
-    let onSelect: () -> Void
     
     var body: some View {
-        Button {
-            if reduceMotion {
-                onSelect()
-            } else {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                    onSelect()
-                }
-            }
-        } label: {
+        NavigationLink(value: book) {
             LazyVStack(alignment: .leading, spacing: 10) {
                 BookCover(book: book, size: .featured)
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 6)

@@ -117,8 +117,7 @@ class LibraryViewModel: ObservableObject {
     /// Regenerates and persists cover for a specific book, then updates cache
     func regenerateCover(for book: Book) {
         Task {
-            coverRepository.regenerateAndLoadCover(for: book) { [weak self] image in
-                guard let self = self else { return }
+            coverRepository.regenerateAndLoadCover(for: book) { image in
                 if let image = image {
                     CoverImageCache.shared.setCoverImage(image, for: book.id)
                     Self.logger.info("Cover regenerated and loaded for: \(book.title)")
