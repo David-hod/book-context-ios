@@ -11,6 +11,8 @@ import SwiftUI
 struct ReaderContent: View {
     @ObservedObject var viewModel: PDFReaderViewModel
     @Binding var currentPageIndex: Int
+    @State private var showAskAIAlert = false
+    @State private var selectedText: String? = nil
     
     var body: some View {
         Group {
@@ -18,6 +20,27 @@ struct ReaderContent: View {
                 PDFKitReaderRepresentable(document: document, currentPageIndex: $currentPageIndex)
                     .ignoresSafeArea()
                     .accessibilityIdentifier("PDFReaderView.Content")
+                    // Observe Ask AI notifications and present alert when triggered
+                    .onAppear {
+                        NotificationCenter.default.addObserver(forName: .pdfViewDidAskAI, object: nil, queue: .main) { notification in
+                            if let text = notification.object as? String {
+                                Task { @MainActor in
+                                    self.selectedText = text
+                                    self.showAskAIAlert = true
+                                }
+                            }
+                        }
+                    }
+                    .onDisappear {
+                        NotificationCenter.default.removeObserver(self, name: .pdfViewDidAskAI, object: nil)
+                    }
+                    .alert(isPresented: $showAskAIAlert) {
+                        Alert(
+                            title: Text("Ask AI"),
+                            message: Text(selectedText ?? ""),
+                            dismissButton: .default(Text("OK"))
+                        )
+                    }
             } else if viewModel.isLoading {
                 ProgressView("Opening PDF...")
                     .progressViewStyle(EnhancedGlassProgressStyle())
