@@ -16,13 +16,7 @@ final class PDFReaderViewModel: ObservableObject {
     @Published var document: PDFDocument?
     @Published var isLoading = false
     @Published var error: Error?
-    @Published var currentPageIndex: Int = 0 {
-        didSet {
-            if currentPageIndex != oldValue {
-                Self.logger.debug("Current page index updated: \(self.currentPageIndex)")
-            }
-        }
-    }
+    // Note: currentPageIndex removed - not needed for Ask AI functionality
     
     let book: Book
     private let service: PDFDocumentService

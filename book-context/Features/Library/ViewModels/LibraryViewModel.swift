@@ -14,11 +14,10 @@ class LibraryViewModel: ObservableObject {
     private static let logger = Logger(subsystem: "com.bookcontext.app", category: "LibraryViewModel")
     private let coverRepository: CoverRepository
     
-    @Published var searchText = ""
     @Published var selectedGenre = "All"
-    @Published var selectedBook: Book?
-    @Published var showBookDetail = false
     @Published var isLoadingCovers = false
+    
+    // Note: Removed unused properties: searchText, selectedBook, showBookDetail
     
     let genres = ["All", "Fiction", "Non-Fiction", "Sci-Fi", "Biography", "Technical"]
     
@@ -50,36 +49,10 @@ class LibraryViewModel: ObservableObject {
     }
     
     var filteredBooks: [Book] {
-        let genreFiltered = selectedGenre == "All" ? books : books.filter { $0.genre == selectedGenre }
-        
-        if searchText.isEmpty {
-            return genreFiltered
-        } else {
-            return genreFiltered.filter { book in
-                book.title.localizedCaseInsensitiveContains(searchText) ||
-                book.author.localizedCaseInsensitiveContains(searchText)
-            }
-        }
+        return selectedGenre == "All" ? books : books.filter { $0.genre == selectedGenre }
     }
     
-    func selectBook(_ book: Book) {
-        Self.logger.info("Book selected: \(book.title)")
-        selectedBook = book
-        // No modal - book details show in pinned top section
-    }
-    
-    func clearSelection() {
-        Self.logger.info("Book selection cleared")
-        selectedBook = nil
-    }
-    
-    // Auto-select first book on app launch
-    func initializeSelection() {
-        if selectedBook == nil && !books.isEmpty {
-            selectedBook = books.first
-            Self.logger.info("Auto-selected first book: \(self.books.first?.title ?? "None")")
-        }
-    }
+    // Note: Book selection methods removed - using NavigationLink instead
     
     // MARK: - Cover Images
     

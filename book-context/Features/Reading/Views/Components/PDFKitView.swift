@@ -13,8 +13,6 @@ import OSLog
 @MainActor
 class CustomPDFView: PDFView {
     static let logger = Logger(subsystem: "com.bookcontext.app", category: "CustomPDFView")
-    /// Closure to bridge the Ask AI action to SwiftUI/Coordinator
-    var onAskAI: ((String) -> Void)?
 
     override var canBecomeFirstResponder: Bool { true }
 
@@ -40,9 +38,7 @@ class CustomPDFView: PDFView {
             image: nil,
             identifier: UIAction.Identifier("com.bookcontext.askAI")
         ) { [weak self] _ in
-            guard let self = self, let selectedText = self.currentSelection?.string else { return }
-            NotificationCenter.default.post(name: .pdfViewDidAskAI, object: selectedText)
-            Self.logger.info("Ask AI selected text: \(selectedText)")
+            self?.askAI(nil) // Reuse the existing method to avoid duplication
         }
         let askAIMenu = UIMenu(
             title: "",
@@ -55,34 +51,11 @@ class CustomPDFView: PDFView {
     }
 }
 
-struct PDFKitReaderRepresentable: UIViewRepresentable {
+/// Minimal wrapper for CustomPDFView - only handles SwiftUI integration
+struct CustomPDFViewWrapper: UIViewRepresentable {
     let document: PDFDocument
-    @Binding var currentPageIndex: Int
     
-    @MainActor
-    class Coordinator: NSObject {
-        var parent: PDFKitReaderRepresentable
-        init(parent: PDFKitReaderRepresentable) { self.parent = parent }
-        
-        @objc func pageChanged(_ notification: Notification) {
-            guard let pdfView = notification.object as? PDFView,
-                  let doc = pdfView.document,
-                  let page = pdfView.currentPage else { return }
-            let index = doc.index(for: page)
-            self.parent.currentPageIndex = index
-        }
-        func handleAskAI(_ selectedText: String) {
-            // Post notification to bridge to SwiftUI
-            NotificationCenter.default.post(name: .pdfViewDidAskAI, object: selectedText)
-            CustomPDFView.logger.info("Ask AI selected text: \(selectedText)")
-        }
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
-    }
-    
-    func makeUIView(context: Context) -> PDFView {
+    func makeUIView(context: Context) -> CustomPDFView {
         let pdfView = CustomPDFView()
         pdfView.autoScales = true
         pdfView.displayMode = .singlePageContinuous
@@ -90,23 +63,10 @@ struct PDFKitReaderRepresentable: UIViewRepresentable {
         pdfView.usePageViewController(true, withViewOptions: [UIPageViewController.OptionsKey.interPageSpacing: 8])
         pdfView.backgroundColor = .clear
         pdfView.document = document
-        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.pageChanged(_:)), name: .PDFViewPageChanged, object: pdfView)
-        if let page = pdfView.currentPage ?? document.page(at: 0) {
-            let index = document.index(for: page)
-            DispatchQueue.main.async { self.currentPageIndex = index }
-        }
-        // Bridge Ask AI action to Coordinator
-        pdfView.onAskAI = { selectedText in
-            context.coordinator.handleAskAI(selectedText)
-        }
         return pdfView
     }
     
-    static func dismantleUIView(_ uiView: PDFView, coordinator: Coordinator) {
-        NotificationCenter.default.removeObserver(coordinator, name: .PDFViewPageChanged, object: uiView)
-    }
-    
-    func updateUIView(_ uiView: PDFView, context: Context) {
+    func updateUIView(_ uiView: CustomPDFView, context: Context) {
         if uiView.document !== document {
             uiView.document = document
         }

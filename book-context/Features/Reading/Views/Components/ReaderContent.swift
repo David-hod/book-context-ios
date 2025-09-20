@@ -8,25 +8,27 @@
 import SwiftUI
 @preconcurrency import PDFKit
 
+struct ConversationData: Identifiable {
+    let id = UUID()
+    let selectedText: String
+}
+
 struct ReaderContent: View {
     @ObservedObject var viewModel: PDFReaderViewModel
-    @Binding var currentPageIndex: Int
-    @State private var showAskAIAlert = false
-    @State private var selectedText: String? = nil
+    @State private var conversationData: ConversationData?
     
     var body: some View {
         Group {
             if let document = viewModel.document {
-                PDFKitReaderRepresentable(document: document, currentPageIndex: $currentPageIndex)
+                CustomPDFViewWrapper(document: document)
                     .ignoresSafeArea()
                     .accessibilityIdentifier("PDFReaderView.Content")
-                    // Observe Ask AI notifications and present alert when triggered
+                    // Observe Ask AI notifications and present sheet when triggered
                     .onAppear {
                         NotificationCenter.default.addObserver(forName: .pdfViewDidAskAI, object: nil, queue: .main) { notification in
-                            if let text = notification.object as? String {
+                            if let text = notification.object as? String, !text.isEmpty {
                                 Task { @MainActor in
-                                    self.selectedText = text
-                                    self.showAskAIAlert = true
+                                    self.conversationData = ConversationData(selectedText: text)
                                 }
                             }
                         }
@@ -34,12 +36,9 @@ struct ReaderContent: View {
                     .onDisappear {
                         NotificationCenter.default.removeObserver(self, name: .pdfViewDidAskAI, object: nil)
                     }
-                    .alert(isPresented: $showAskAIAlert) {
-                        Alert(
-                            title: Text("Ask AI"),
-                            message: Text(selectedText ?? ""),
-                            dismissButton: .default(Text("OK"))
-                        )
+                    .sheet(item: $conversationData) { data in
+                        ConversationView(selectedText: data.selectedText)
+                            .presentationDetents([.large])
                     }
             } else if viewModel.isLoading {
                 ProgressView("Opening PDF...")
@@ -56,5 +55,6 @@ struct ReaderContent: View {
         }
     }
 }
+
 
 
